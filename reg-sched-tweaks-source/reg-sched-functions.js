@@ -22,17 +22,34 @@
 
 const TITLE = "TWEAKED";
 
-const GROUP_SELECTION_INSTRUCTIONS = `
-<div style="margin:5px;">
-<span style='color:#00c; font-weight:bold;'>TWEAKED options:</span><br/>
-<p>This version of the schedule lookup page supports a few new search/add features (CASE SENSITIVE):</p>
-<ul>
-<li><tt>add</tt> button: type something in the text box, then click "add" to select all matching items in the list.</li>
-<li><tt>find</tt> button: type something in the text box, then click "find" to scroll to the first person matching entered text.</li>
-<li><tt>toggle unselected</tt> button: toggle view of giant list to either show or hide unselected individuals.
-</ul>
-</div>
-`;
+function makeGroupSelectionInstructions() {
+  const box = document.createElement("div");
+  box.style.margin = "5px";
+
+  const title = document.createElement("span");
+  title.style.color = "#00c";
+  title.style.fontWeight = "bold";
+  title.textContent = "TWEAKED options:";
+
+  const intro = document.createElement("p");
+  intro.textContent = "This version of the schedule lookup page supports a few new search/add features (CASE SENSITIVE):";
+
+  const list = document.createElement("ul");
+  for (const [name, description] of [
+    ["add", ' button: type something in the text box, then click "add" to select all matching items in the list.'],
+    ["find", ' button: type something in the text box, then click "find" to scroll to the first person matching entered text.'],
+    ["toggle unselected", " button: toggle view of giant list to either show or hide unselected individuals."],
+  ]) {
+    const item = document.createElement("li");
+    const label = document.createElement("code");
+    label.textContent = name;
+    item.append(label, description);
+    list.appendChild(item);
+  }
+
+  box.append(title, document.createElement("br"), intro, list);
+  return box;
+}
 
 const ARGOS_PHOTOS_URL = "https://reporter.rose-hulman.edu/mw/File.Get?Path=%5C%5Cbannershare%5CIDPhotos%5C"; // +id+".jpg";
 
@@ -272,7 +289,7 @@ if (QS("select#id6")) {
 
   // add some instructions
   document.querySelector("table.datadisplaytable > tbody > tr > td.bw80")
-          .insertAdjacentHTML('beforeend', GROUP_SELECTION_INSTRUCTIONS);
+          .appendChild(makeGroupSelectionInstructions());
 
   /** This is the original function, but content scripts cannot inject it.
   var sel = (nm) => {
