@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ad-hoc group selection smoke test</title>
+<table class="datadisplaytable"><tr><td class="bw80">Schedule</td></tr></table>
+<select id="id6" multiple>
+  <option>Example A</option>
+  <option>Example B</option>
+</select>
+<pre id="result">Test did not complete.</pre>
+<script src="../reg-sched-tweaks-source/reg-sched-functions.js"></script>
+<script>
+  // Open this file in a browser; the fixture doesn't need a campus account.
+  const result = document.getElementById("result");
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  try {
+    const header = document.querySelector("td.bw80");
+    const help = header.lastElementChild;
+    check(header.firstChild.textContent === "Schedule", "Original header changed");
+    check(help.querySelector("span").textContent === "TWEAKED options:", "Missing title");
+    check(help.querySelector("p").textContent.includes("CASE SENSITIVE"), "Missing search guidance");
+    const labels = [...help.querySelectorAll("li")].map(li => li.firstElementChild.textContent);
+    check(labels.join("|") === "add|find|toggle unselected", "Missing control instructions");
+
+    document.querySelector("#seltext").value = "A";
+    document.querySelector("[name=addbtn]").click();
+    const [a, b] = document.querySelector("#id6").options;
+    check(a.selected && !b.selected, "Add selected the wrong options");
+    const toggle = document.querySelector("[name=togglebtn]");
+    toggle.click();
+    check(!a.hidden && b.hidden, "Toggle did not hide the other option");
+    toggle.click();
+    check(!a.hidden && !b.hidden, "Toggle did not restore all options");
+    result.textContent = "PASS";
+  } catch (error) {
+    result.textContent = "FAIL: " + error.message;
+    throw error;
+  }
+</script>
